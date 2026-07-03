@@ -1,0 +1,196 @@
+// NovaOS local persistence layer.
+// SQLite keeps everything on the user's machine — no cloud, no online account.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String  @id @default(cuid())
+  username     String  @unique
+  displayName  String
+  passwordHash String
+  pinHash      String?
+  avatarUrl    String?
+
+  // Preferences (denormalized for fast lock-screen/login reads)
+  theme            String @default("dark") // "light" | "dark"
+  accentColor      String @default("#4CC2FF")
+  wallpaperFit     String @default("fill")
+  reducedMotion    Boolean @default(false)
+  nightLight       Boolean @default(false)
+  taskbarAlignment String  @default("center")
+
+  wallpaperId String?
+  wallpaper   Wallpaper? @relation("ActiveWallpaper", fields: [wallpaperId], references: [id])
+
+  securityQuestions SecurityQuestion[]
+  wallpapers        Wallpaper[]        @relation("OwnedWallpapers")
+  fsNodes           FsNode[]
+  settings          Setting[]
+  pinnedApps        PinnedApp[]
+  recentItems       RecentItem[]
+  notifications     Notification[]
+  stickyNotes       StickyNote[]
+  clipboardItems    ClipboardItem[]
+  desktopIcons      DesktopIcon[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model SecurityQuestion {
+  id         String @id @default(cuid())
+  userId     String
+  user       User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question   String
+  answerHash String
+  position   Int
+
+  @@unique([userId, position])
+}
+
+model Wallpaper {
+  id        String   @id @default(cuid())
+  ownerId   String
+  owner     User     @relation("OwnedWallpapers", fields: [ownerId], references: [id], onDelete: Cascade)
+  name      String
+  // Stored as a local file path under the app data dir, or a bundled asset key.
+  source    String
+  builtIn   Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  activeFor User[] @relation("ActiveWallpaper")
+}
+
+// ---------- Virtual File System ----------
+
+model FsNode {
+  id       String  @id @default(cuid())
+  ownerId  String
+  owner    User    @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  parentId String?
+  parent   FsNode? @relation("Tree", fields: [parentId], references: [id], onDelete: Cascade)
+  children FsNode[] @relation("Tree")
+
+  name     String
+  type     String // "FILE" | "FOLDER"
+  mimeType String?
+  size     Int     @default(0)
+  // File contents live in a separate table so directory listings stay fast.
+  content  FsContent?
+
+  trashed       Boolean   @default(false)
+  trashedAt     DateTime?
+  trashedFromId String?
+  starred       Boolean   @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([ownerId, parentId, trashed])
+  @@index([ownerId, name])
+}
+
+model FsContent {
+  nodeId String @id
+  node   FsNode @relation(fields: [nodeId], references: [id], onDelete: Cascade)
+  // Text files store UTF-8; binary files (images, audio) store raw bytes.
+  data   Bytes
+}
+
+// ---------- Shell state ----------
+
+model Setting {
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  key    String
+  value  String // JSON-encoded
+
+  @@id([userId, key])
+}
+
+model PinnedApp {
+  id       String @id @default(cuid())
+  userId   String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  appId    String
+  surface  String // "taskbar" | "start"
+  position Int
+
+  @@unique([userId, surface, appId])
+  @@index([userId, surface, position])
+}
+
+model DesktopIcon {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Either an app shortcut or a VFS node shown on the desktop grid.
+  appId  String?
+  nodeId String?
+  col    Int
+  row    Int
+
+  @@index([userId])
+}
+
+model RecentItem {
+  id       String   @id @default(cuid())
+  userId   String
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  nodeId   String?
+  appId    String
+  label    String
+  openedAt DateTime @default(now())
+
+  @@index([userId, openedAt])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  appId     String
+  title     String
+  body      String
+  read      Boolean  @default(false)
+  actions   String   @default("[]") // JSON array
+  createdAt DateTime @default(now())
+
+  @@index([userId, read, createdAt])
+}
+
+model StickyNote {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  content   String   @default("")
+  color     String   @default("yellow")
+  x         Int      @default(120)
+  y         Int      @default(120)
+  updatedAt DateTime @updatedAt
+}
+
+model ClipboardItem {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      String // "text" | "image"
+  data      String
+  pinned    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+// Global (machine-level) state, e.g. OOBE completion.
+model SystemState {
+  key   String @id
+  value String
+}

@@ -1,0 +1,35 @@
+{
+  "name": "novaos",
+  "version": "0.1.0",
+  "private": true,
+  "description": "NovaOS — an original desktop operating system simulator inspired by the Windows 11 experience",
+  "packageManager": "pnpm@9.15.0",
+  "engines": { "node": ">=20.0.0" },
+  "scripts": {
+    "dev": "turbo run dev --parallel",
+    "dev:web": "turbo run dev --filter=@novaos/client --filter=@novaos/server --parallel",
+    "desktop": "turbo run dev --filter=@novaos/desktop",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck",
+    "db:generate": "pnpm --filter @novaos/database db:generate",
+    "db:migrate": "pnpm --filter @novaos/database db:migrate",
+    "db:seed": "pnpm --filter @novaos/database db:seed",
+    "format": "prettier --write \"**/*.{ts,tsx,md,json}\"",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "eslint": "^9.17.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^15.2.11",
+    "prettier": "^3.4.2",
+    "turbo": "^2.3.3",
+    "typescript": "^5.7.2"
+  },
+  "lint-staged": {
+    "*.{ts,tsx}": ["eslint --fix", "prettier --write"],
+    "*.{md,json}": ["prettier --write"]
+  }
+}

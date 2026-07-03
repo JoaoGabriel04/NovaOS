@@ -1,0 +1,65 @@
+/*
+ * NovaOS design tokens — original Fluent-inspired material system.
+ * Acrylic = translucent blur used on transient surfaces (menus, flyouts).
+ * Mica    = subtle wallpaper-tinted base material for app backgrounds.
+ */
+:root {
+  --nova-accent: #4cc2ff;
+  --nova-radius-window: 8px;
+  --nova-radius-surface: 8px;
+  --nova-radius-control: 4px;
+
+  --nova-taskbar-height: 48px;
+
+  /* Elevation */
+  --nova-shadow-window:
+    0 24px 56px rgba(0, 0, 0, 0.36), 0 2px 8px rgba(0, 0, 0, 0.22);
+  --nova-shadow-window-inactive:
+    0 12px 32px rgba(0, 0, 0, 0.24), 0 1px 4px rgba(0, 0, 0, 0.16);
+  --nova-shadow-flyout: 0 8px 24px rgba(0, 0, 0, 0.28);
+
+  --nova-duration-fast: 150ms;
+  --nova-duration-base: 200ms;
+  --nova-ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+.dark {
+  --nova-acrylic-bg: rgba(32, 32, 32, 0.72);
+  --nova-mica-bg: rgba(28, 28, 30, 0.86);
+  --nova-surface-stroke: rgba(255, 255, 255, 0.08);
+  --nova-text-primary: rgba(255, 255, 255, 0.95);
+  --nova-text-secondary: rgba(255, 255, 255, 0.62);
+  --nova-control-hover: rgba(255, 255, 255, 0.06);
+  --nova-control-active: rgba(255, 255, 255, 0.04);
+}
+
+.light {
+  --nova-acrylic-bg: rgba(250, 250, 252, 0.78);
+  --nova-mica-bg: rgba(243, 243, 246, 0.9);
+  --nova-surface-stroke: rgba(0, 0, 0, 0.07);
+  --nova-text-primary: rgba(0, 0, 0, 0.9);
+  --nova-text-secondary: rgba(0, 0, 0, 0.58);
+  --nova-control-hover: rgba(0, 0, 0, 0.04);
+  --nova-control-active: rgba(0, 0, 0, 0.03);
+}
+
+/* Materials */
+.nova-acrylic {
+  background: var(--nova-acrylic-bg);
+  backdrop-filter: blur(32px) saturate(1.6);
+  -webkit-backdrop-filter: blur(32px) saturate(1.6);
+  border: 1px solid var(--nova-surface-stroke);
+}
+
+.nova-mica {
+  background: var(--nova-mica-bg);
+  backdrop-filter: blur(60px) saturate(1.25);
+  -webkit-backdrop-filter: blur(60px) saturate(1.25);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --nova-duration-fast: 0ms;
+    --nova-duration-base: 0ms;
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "@novaos/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "main": "dist/main.js",
+  "scripts": {
+    "dev": "tsc -p tsconfig.json && cross-env NOVA_DEV=1 electron .",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@novaos/shared": "workspace:*",
+    "@novaos/types": "workspace:*"
+  },
+  "devDependencies": {
+    "cross-env": "^7.0.3",
+    "electron": "^33.3.1",
+    "electron-builder": "^25.1.8",
+    "typescript": "^5.7.2"
+  },
+  "build": {
+    "appId": "dev.novaos.desktop",
+    "productName": "NovaOS",
+    "directories": { "output": "release" },
+    "files": ["dist/**/*"]
+  }
+}
